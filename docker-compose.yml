@@ -1,0 +1,15 @@
+# Database lokal tanpa XAMPP. Jalankan: docker compose up -d
+# Saat pertama kali dibuat, file di folder db/ diimpor otomatis (urut: 001 lalu 002).
+# Hanya untuk komputer sendiri: tanpa kata sandi root dan hanya bisa diakses dari komputer ini.
+services:
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_DATABASE: posyandu_ilp
+      MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "yes"
+    ports: ["127.0.0.1:3306:3306"]
+    volumes:
+      - ./db:/docker-entrypoint-initdb.d:ro
+      - pgdata:/var/lib/mysql
+volumes:
+  pgdata:

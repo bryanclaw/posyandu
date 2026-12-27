@@ -1,0 +1,47 @@
+:root { --ink:#10303b; --mute:#3d5864; --teal:#0a6c74; --dark:#004d56; --line:#8aa7b3; --bg:#f0f7fa; --amber:#fff1d1; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:20px/1.4 system-ui, "Segoe UI", sans-serif; }
+.bar { position:sticky; top:0; z-index:10; display:flex; flex-wrap:wrap; align-items:center; gap:12px; background:var(--dark); padding:10px 32px; }
+.logo { margin-right:auto; background:#fff; border-radius:12px; padding:6px 14px; display:inline-flex; }
+.logo img { height:52px; width:auto; }
+.bar a, .bar button { color:#fff; font-family:inherit; font-size:20px; font-weight:400; line-height:1.4; text-decoration:none; padding:14px 22px; border-radius:12px; background:none; border:0; cursor:pointer; }
+.bar a:hover, .bar button:hover { background:var(--teal); }
+main { max-width:960px; margin:0 auto; padding:32px; display:flex; flex-direction:column; gap:24px; }
+h1 { margin:0; font-size:36px; }
+.sub { color:var(--mute); margin-top:6px; font-size:19px; }
+a { color:var(--teal); }
+.back { font-weight:600; font-size:19px; text-decoration:none; }
+.card { background:#fff; border-radius:16px; padding:28px; display:flex; flex-direction:column; gap:20px; }
+.stack { display:flex; flex-direction:column; gap:24px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:20px; }
+label { display:flex; flex-direction:column; gap:8px; font-weight:600; font-size:18px; }
+input[type=text], input[type=password], input[type=month], input[type=date], select, textarea { width:100%; padding:0 14px; font:500 22px inherit; border:2px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); }
+input[type=text], input[type=password], input[type=month], input[type=date], select { height:60px; }
+textarea { padding:12px 14px; min-height:90px; }
+input[readonly] { background:#eef4f6; }
+.btn { display:inline-flex; align-items:center; justify-content:center; min-height:60px; padding:0 28px; border-radius:12px; border:2px solid var(--teal); background:var(--teal); color:#fff; font:700 20px inherit; text-decoration:none; cursor:pointer; }
+.btn.alt { background:#fff; color:var(--teal); }
+.btn:disabled { opacity:.45; cursor:not-allowed; }
+.row { display:flex; flex-wrap:wrap; align-items:center; gap:14px; background:#fff; border-radius:16px; padding:20px 24px; }
+.row .info { flex:1 1 220px; } .row small { display:block; color:var(--mute); font-size:18px; }
+.chips { display:flex; flex-wrap:wrap; gap:12px; }
+.chip, .chips a { min-height:52px; display:inline-flex; align-items:center; padding:0 22px; border-radius:26px; border:2px solid var(--line); background:#fff; color:var(--ink); font:700 19px inherit; text-decoration:none; cursor:pointer; }
+.chip.on, .chips a.on { background:var(--teal); border-color:var(--teal); color:#fff; }
+.mic { width:96px; height:96px; border-radius:50%; border:8px solid #7fd3ea; background:var(--teal); color:#fff; font:700 19px inherit; cursor:pointer; }
+.mic.on { background:#b26a00; }
+.warn { background:var(--amber); border-radius:12px; padding:16px 18px; font-size:19px; }
+.warn ul { margin:8px 0; padding-left:22px; }
+.ketat { background:var(--amber); border:3px solid #b26a00; border-radius:12px; padding:18px 20px; font-size:19px; display:flex; flex-direction:column; gap:14px; }
+.status { background:#e6f2f3; border-radius:12px; padding:14px 18px; font-size:19px; }
+.judul { font-size:22px; }
+.tag { font-weight:500; font-size:15px; color:#8a5300; }
+.kelompok { display:flex; flex-direction:column; gap:8px; }
+.cek { flex-direction:row; align-items:center; gap:12px; }
+.cek input { width:28px; height:28px; }
+.big { font-size:48px; font-weight:700; line-height:1; }
+.stat { background:#fff; border-radius:16px; padding:24px; }
+table { width:100%; border-collapse:collapse; }
+th, td { text-align:left; padding:12px 10px; border-bottom:1px solid #d3e3ea; }
+details summary { cursor:pointer; font-weight:700; font-size:20px; }
+@media (max-width:640px) { main { padding:20px; } .bar { padding:10px 20px; } }
+@media print { .bar, .noprint { display:none !important; } body { background:#fff; } }

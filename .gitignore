@@ -1,0 +1,16 @@
+# dependencies and build output
+node_modules
+.next
+out
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets: never commit these (the example file is allowed)
+.env
+.env.*
+!.env.example
+
+# logs and system files
+npm-debug.log*
+.DS_Store
+Thumbs.db

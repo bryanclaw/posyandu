@@ -1,0 +1,164 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Keys follow Table II of the paper. Columns other than keys are a starting
+// point: replace them with your 141-attribute inventory.
+
+model keluarga {
+  no_kk                String     @id
+  nama_kepala_keluarga String
+  alamat               String?
+  penduduk             penduduk[]
+}
+
+model penduduk {
+  id_penduduk       Int         @id @default(autoincrement())
+  no_kk             String
+  nama              String
+  nik               String?     @unique
+  tanggal_lahir     DateTime
+  jenis_kelamin     String // "L" or "P"
+  hubungan_keluarga String
+  rt                String
+  rw                String
+  tahap             String // balita | ibu hamil | ibu nifas | dewasa | lansia
+  keluarga          keluarga    @relation(fields: [no_kk], references: [no_kk])
+  kunjungan         kunjungan[]
+  balita            balita[]
+  ibu_hamil         ibu_hamil[]
+  ibu_pascapersalinan ibu_pascapersalinan[]
+  dewasa            dewasa[]
+  lansia            lansia[]
+}
+
+// One row per service encounter. Measurements and the N-T-O-B status live here.
+model kunjungan {
+  id_kunjungan      Int      @id @default(autoincrement())
+  id_penduduk       Int
+  tanggal           DateTime
+  berat_kg          Float?
+  panjang_cm        Float?
+  lingkar_kepala_cm Float?
+  lila_cm           Float?
+  lingkar_perut_cm  Float?
+  gula_darah        Float?
+  sistol            Int?
+  diastol           Int?
+  status_ntob       String? // N | T | O | B
+  penduduk          penduduk @relation(fields: [id_penduduk], references: [id_penduduk])
+}
+
+model balita {
+  id_balita       Int      @id @default(autoincrement())
+  id_penduduk     Int
+  punya_kia       Boolean  @default(false)
+  imunisasi_dasar String?
+  asi_eksklusif   String?
+  penduduk        penduduk @relation(fields: [id_penduduk], references: [id_penduduk])
+  hasil_kpsp hasil_kpsp[]
+  riwayat_pemberian_vitamin_a riwayat_pemberian_vitamin_a[]
+  riwayat_pemberian_obat_cacing riwayat_pemberian_obat_cacing[]
+}
+
+model ibu_hamil {
+  id_ibu_hamil          Int      @id @default(autoincrement())
+  id_penduduk           Int
+  usia_kehamilan_minggu Int?
+  penduduk              penduduk @relation(fields: [id_penduduk], references: [id_penduduk])
+  riwayat_penyakit_ibu riwayat_penyakit_ibu[]
+  detail_risiko_4t detail_risiko_4t[]
+  riwayat_kunjungan_anc riwayat_kunjungan_anc[]
+  riwayat_kelas_bumil riwayat_kelas_bumil[]
+  riwayat_pemberian_mt riwayat_pemberian_mt[]
+  riwayat_kunjungan_gizi riwayat_kunjungan_gizi[]
+}
+
+model ibu_pascapersalinan {
+  id_ibu_pascapersalinan Int       @id @default(autoincrement())
+  id_penduduk            Int
+  tanggal_persalinan     DateTime?
+  menyusui               String?
+  penduduk               penduduk  @relation(fields: [id_penduduk], references: [id_penduduk])
+}
+
+model dewasa {
+  id_dewasa   Int      @id @default(autoincrement())
+  id_penduduk Int
+  penduduk    penduduk @relation(fields: [id_penduduk], references: [id_penduduk])
+}
+
+model lansia {
+  id_lansia   Int      @id @default(autoincrement())
+  id_penduduk Int
+  penduduk    penduduk @relation(fields: [id_penduduk], references: [id_penduduk])
+}
+
+model hasil_kpsp {
+  id_kpsp Int @id @default(autoincrement())
+  id_balita Int
+  tanggal DateTime
+  hasil String
+  induk balita @relation(fields: [id_balita], references: [id_balita])
+}
+
+model riwayat_pemberian_vitamin_a {
+  id_vitamin_a Int @id @default(autoincrement())
+  id_balita Int
+  tanggal DateTime
+  induk balita @relation(fields: [id_balita], references: [id_balita])
+}
+
+model riwayat_pemberian_obat_cacing {
+  id_obat_cacing Int @id @default(autoincrement())
+  id_balita Int
+  tanggal DateTime
+  induk balita @relation(fields: [id_balita], references: [id_balita])
+}
+
+model riwayat_penyakit_ibu {
+  id_riwayat_penyakit Int @id @default(autoincrement())
+  id_ibu_hamil Int
+  penyakit String
+  induk ibu_hamil @relation(fields: [id_ibu_hamil], references: [id_ibu_hamil])
+}
+
+model detail_risiko_4t {
+  id_risiko_4t Int @id @default(autoincrement())
+  id_ibu_hamil Int
+  jenis_risiko String
+  induk ibu_hamil @relation(fields: [id_ibu_hamil], references: [id_ibu_hamil])
+}
+
+model riwayat_kunjungan_anc {
+  id_kunjungan_anc Int @id @default(autoincrement())
+  id_ibu_hamil Int
+  tanggal DateTime
+  induk ibu_hamil @relation(fields: [id_ibu_hamil], references: [id_ibu_hamil])
+}
+
+model riwayat_kelas_bumil {
+  id_kelas_bumil Int @id @default(autoincrement())
+  id_ibu_hamil Int
+  tanggal DateTime
+  induk ibu_hamil @relation(fields: [id_ibu_hamil], references: [id_ibu_hamil])
+}
+
+model riwayat_pemberian_mt {
+  id_pemberian_mt Int @id @default(autoincrement())
+  id_ibu_hamil Int
+  tanggal DateTime
+  induk ibu_hamil @relation(fields: [id_ibu_hamil], references: [id_ibu_hamil])
+}
+
+model riwayat_kunjungan_gizi {
+  id_kunjungan_gizi Int @id @default(autoincrement())
+  id_ibu_hamil Int
+  tanggal DateTime
+  induk ibu_hamil @relation(fields: [id_ibu_hamil], references: [id_ibu_hamil])
+}
