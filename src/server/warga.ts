@@ -22,17 +22,33 @@ const DASAR = `SELECT p.*, k.nomor_rt, k.nomor_rw, k.nama_kepala_keluarga, k.ala
  (SELECT MAX(tanggal_kunjungan) FROM kunjungan WHERE id_penduduk = p.id_penduduk) AS terakhir
  FROM penduduk p JOIN keluarga k ON k.no_kk = p.no_kk`;
 
-export async function daftarWarga(f: { rtrw?: string; q?: string; tahap?: string }) {
+export async function daftarWarga(f: { rtrw?: string; q?: string; tahap?: string; urut?: string }) {
   const w: string[] = [], p: unknown[] = [];
   if (f.rtrw) { const [rt, rw] = f.rtrw.split("/"); w.push("x.nomor_rt = ? AND x.nomor_rw = ?"); p.push(rt, rw); }
   if (f.q) { w.push("x.nama_lengkap LIKE ?"); p.push(`%${f.q}%`); }
   if (f.tahap) { w.push("x.tahap = ?"); p.push(f.tahap); }
-  return rows<Warga>(`SELECT * FROM (${DASAR}) x ${w.length ? "WHERE " + w.join(" AND ") : ""} ORDER BY x.nama_lengkap`, p);
+  const order =
+    f.urut === "nama_desc"
+      ? "x.nama_lengkap DESC"
+      : f.urut === "terbaru"
+        ? "x.id_penduduk DESC"
+        : f.urut === "terlama"
+          ? "x.id_penduduk ASC"
+          : f.urut === "kunjungan_desc"
+            ? "x.terakhir IS NULL ASC, x.terakhir DESC, x.nama_lengkap ASC"
+            : f.urut === "kunjungan_asc"
+              ? "x.terakhir IS NULL DESC, x.terakhir ASC, x.nama_lengkap ASC"
+              : "x.nama_lengkap ASC";
+  return rows<Warga>(`SELECT * FROM (${DASAR}) x ${w.length ? "WHERE " + w.join(" AND ") : ""} ORDER BY ${order}`, p);
 }
 export const ambilWarga = (id: string) => satu<Warga>(`SELECT * FROM (${DASAR}) x WHERE x.id_penduduk = ?`, [id]);
 export async function opsiRtRw() {
   const r = await rows<{ nomor_rt: string; nomor_rw: string }>("SELECT DISTINCT nomor_rt, nomor_rw FROM keluarga ORDER BY nomor_rw, nomor_rt");
   return r.map((x) => `${x.nomor_rt}/${x.nomor_rw}`);
+}
+export async function hitungTotalWarga() {
+  const r = await satu<{ n: number }>("SELECT COUNT(*) AS n FROM penduduk");
+  return Number(r?.n ?? 0);
 }
 
 const rtrw = (v: unknown) => String(v ?? "").trim().replace(/^(\d{1,3})$/, (m) => m.padStart(3, "0"));
